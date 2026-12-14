@@ -6,19 +6,39 @@
 #include <iostream>
 
 using namespace std;
+
 /**
  * Name: ProductList
  * Class: ProductList
  * Data Structure Type: Doubly linked list
- * Purpose: Stores and displays the supermarket's products in an ordered list.
- * Members: list<Product> products, addProduct(), display(), getProducts()
+ * Purpose: Stores and manages the supermarket's products.
+ * Members: list<Product> products, addProduct(), containsBarcode(),
+ *          display(), getProducts(), sellOne(), restockOne()
  */
+
 class ProductList {
 private:
     list<Product> products;
 
 public:
-    void addProduct(const Product& product) { products.push_back(product); }
+    bool addProduct(const Product& product) {
+        if (containsBarcode(product.getBarcode())) {
+            return false;
+        }
+
+        products.push_back(product);
+        return true;
+    }
+
+    bool containsBarcode(int barcode) const {
+        for (const Product& product : products) {
+            if (product.getBarcode() == barcode) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     void display() const {
         for (const Product& product : products) {
@@ -27,7 +47,30 @@ public:
         }
     }
 
-    const list<Product>& getProducts() const { return products; }
+    const list<Product>& getProducts() const {
+        return products;
+    }
+
+    bool sellOne(int barcode) {
+        for (Product& product : products) {
+            if (product.getBarcode() == barcode) {
+                return product.removeOneFromInventory();
+            }
+        }
+
+        return false;
+    }
+
+    bool restockOne(int barcode) {
+        for (Product& product : products) {
+            if (product.getBarcode() == barcode) {
+                product.addToInventory(1);
+                return true;
+            }
+        }
+
+        return false;
+    }
 };
 
 #endif

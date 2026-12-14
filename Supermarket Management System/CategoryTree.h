@@ -11,7 +11,7 @@ using namespace std;
  * Name: CategoryTree
  * Class: CategoryTree
  * Data Structure Type: General tree, n-ary tree
- * Purpose: to organize supermarket categories and subcategories in a hierarchial structure.
+ * Purpose: to organize supermarket categories and subcategories in a hierarchical structure.
  * Members: Node* root, Node, string name, vector<Node*>children, find(), display(), destroy(), addCategory()
  */
 class CategoryTree {
@@ -52,9 +52,20 @@ public:
 
     ~CategoryTree() { destroy(root); }
 
-    bool addCategory(const string& parent, const string& child) {
+    bool addCategory(const string& parent,
+                    const string& child) {
         Node* parentNode = find(root, parent);
-        if (parentNode == nullptr) return false;
+
+        if (parentNode == nullptr) {
+            return false;
+        }
+
+        for (Node* existingChild : parentNode->children) {
+            if (existingChild->name == child) {
+                return false;
+            }
+        }
+
         parentNode->children.push_back(new Node(child));
         return true;
     }

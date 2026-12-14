@@ -8,48 +8,81 @@
 #include <iostream>
 #include <queue>
 
-using namespace std;
-
-/**
- * Name: StoreGraph
- * Class: StoreGraph
- * Data Structure Type: Undirected graph using an adjacency list
- * Purpose: Represents supermarket locations and the paths connecting them.
- * Members: map<string, vector<string>> adjacencyList, addLocation(), connectLocations(), printShortestPath()
- */
 class StoreGraph {
 private:
-    map<string, vector<string>> adjacencyList;
+    std::map<std::string, std::vector<std::string>> adjacencyList;
 
 public:
-    void addLocation(const string& location) {
+    void addLocation(const std::string& location) {
         adjacencyList[location];
     }
 
-    void connectLocations(const string& first,
-                          const string& second) {
+    void connectLocations(const std::string& first,
+                          const std::string& second) {
+        addLocation(first);
+        addLocation(second);
         adjacencyList[first].push_back(second);
         adjacencyList[second].push_back(first);
     }
 
-    void printShortestPath(const string& start,
-                           const string& destination) const {
+    void displayMap() const {
+        for (const auto& location : adjacencyList) {
+            std::cout << location.first << " connects to: ";
+            if (location.second.empty()) {
+                std::cout << "no other locations";
+            } else {
+                for (size_t i = 0; i < location.second.size(); ++i) {
+                    if (i > 0) std::cout << ", ";
+                    std::cout << location.second[i];
+                }
+            }
+            std::cout << '\n';
+        }
+    }
+
+    bool hasPath(const std::string& start,
+                 const std::string& destination) const {
+        if (!adjacencyList.count(start) || !adjacencyList.count(destination))
+            return false;
+
+        std::queue<std::string> locations;
+        std::map<std::string, bool> visited;
+        locations.push(start);
+        visited[start] = true;
+
+        while (!locations.empty()) {
+            std::string current = locations.front();
+            locations.pop();
+            if (current == destination) return true;
+
+            for (const std::string& neighbor : adjacencyList.at(current)) {
+                if (!visited[neighbor]) {
+                    visited[neighbor] = true;
+                    locations.push(neighbor);
+                }
+            }
+        }
+        return false;
+    }
+
+    void printShortestPath(const std::string& start,
+                           const std::string& destination) const {
         if (!adjacencyList.count(start) || !adjacencyList.count(destination)) {
-            cout << "Location not found.\n";
+            std::cout << "Location not found.\n";
             return;
         }
 
-        queue<string> locations;
-        map<string, string> previous;
+        std::queue<std::string> locations;
+        std::map<std::string, std::string> previous;
         locations.push(start);
         previous[start] = "";
 
         while (!locations.empty()) {
-            string current = locations.front();
+            std::string current = locations.front();
             locations.pop();
             if (current == destination) break;
 
-            for (const string& neighbor : adjacencyList.at(current)) {
+            for (const std::string& neighbor : adjacencyList.at(current)) {
                 if (!previous.count(neighbor)) {
                     previous[neighbor] = current;
                     locations.push(neighbor);
@@ -58,22 +91,22 @@ public:
         }
 
         if (!previous.count(destination)) {
-            cout << "No path found.\n";
+            std::cout << "No path found.\n";
             return;
         }
 
-        vector<string> path;
-        for (string current = destination; !current.empty();
+        std::vector<std::string> path;
+        for (std::string current = destination; !current.empty();
              current = previous[current]) {
             path.push_back(current);
         }
-        reverse(path.begin(), path.end());
+        std::reverse(path.begin(), path.end());
 
         for (size_t i = 0; i < path.size(); ++i) {
-            if (i > 0) cout << " -> ";
-            cout << path[i];
+            if (i > 0) std::cout << " -> ";
+            std::cout << path[i];
         }
-        cout << '\n';
+        std::cout << '\n';
     }
 };
 
